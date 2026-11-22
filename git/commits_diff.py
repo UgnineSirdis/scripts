@@ -35,9 +35,9 @@ def test_commit_parsing():
 
 
 def test_truncated_title_search():
-    full = helpers.GitLogItem("1111111\nEXT-1696: move compaction log with some statistic to debug level (#28844)")
-    cut = helpers.GitLogItem("2222222\nEXT-1696: move compaction log with some stat… (#29020)")
-    other = helpers.GitLogItem("3333333\nSomething else (#1)")
+    full = helpers.GitLogItem("1ba20dfbc\nEXT-1696: move compaction log with some statistic to debug level (#28844)")
+    cut = helpers.GitLogItem("0c9cb3315\nEXT-1696: move compaction log with some stat… (#29020)")
+    other = helpers.GitLogItem("420539201\nSomething else (#1)")
     assert cut.prs == [29020], cut.prs
     assert CommitsSet([other, full]).find_commit(cut) is full
     assert CommitsSet([other]).find_commit(cut) is None
@@ -67,7 +67,7 @@ class CommitsSet:
         Search for the commit by many hints, from the most to the least reliable.
         """
         # Same commit
-        found = self.by_hash.get(commit.commit_hash)
+        found = self.by_hash.get(commit.full_commit_hash)
         if found:
             return found
 

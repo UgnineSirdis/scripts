@@ -32,6 +32,16 @@ def get_git_exit_code(args):
     return result.returncode
 
 
+FULL_COMMIT_HASH_LENGTH = 40
+
+
+def get_full_commit_hash(commit_hash):
+    if len(commit_hash) >= FULL_COMMIT_HASH_LENGTH:
+        return commit_hash
+    # "^{commit}" makes git fail on an ambiguous or non-commit prefix instead of returning something else
+    return run_git(["rev-parse", "--verify", f"{commit_hash}^{{commit}}"]).strip()
+
+
 def is_ancestor(commit_hash, branch):
     code = get_git_exit_code(["merge-base", "--is-ancestor", commit_hash, branch])
     if code == 0:
@@ -72,10 +82,11 @@ class GitLogItem:
         if newline_index == -1:
             raise ValueError("Empty log item output")
         self.commit_hash = output[:newline_index]
+        self.lazy_full_commit_hash = None
         title_and_body = output[newline_index + 1:]
         title, _, body = title_and_body.partition(BODY_SEPARATOR)
         self.commit_title = title.strip()
-        self.cherry_picked_from = parse_cherry_picked_from(body)
+        self.cherry_picked_from = [get_full_commit_hash(h) for h in parse_cherry_picked_from(body)]
         self.commit_normalized_title = self.commit_title
         self.normalize_title()
         self.parse_prs()
@@ -192,6 +203,12 @@ class GitLogItem:
     def github_link(self):
         return f"https://github.com/ydb-platform/ydb/commit/{self.commit_hash}"
 
+    @property
+    def full_commit_hash(self):
+        if self.lazy_full_commit_hash is None:
+            self.lazy_full_commit_hash = get_full_commit_hash(self.commit_hash)
+        return self.lazy_full_commit_hash
+
 
 
 def get_log(branch, from_commit=None):
@@ -234,4 +251,3 @@ def changes_only(commit_hash, exclude_dirs, exclude_files):
             continue
         return False
     return True
-
