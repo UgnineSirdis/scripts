@@ -16,7 +16,7 @@ upstream_stable_branch = "25.3.1.27"
 def print_commits(branch_name, commits):
     print(f"\n\nBranch {branch_name}:")
     for commit in commits:
-        print(f"{commit.commit_hash} - \"{commit.commit_title}\" (~\"{commit.commit_normalized_title}\")")
+        print(f"{commit.full_commit_hash} - \"{commit.commit_title}\" (~\"{commit.commit_normalized_title}\")")
 
 
 def test_commit_parsing_case(src_str, hash, title, normalized_title):
@@ -28,8 +28,8 @@ def test_commit_parsing_case(src_str, hash, title, normalized_title):
 
 def test_commit_parsing():
     test_commit_parsing_case(
-        "1234567\nFix ydb read rows timeout after ds tablets restart (#17925) (#17947)",
-        "1234567",
+        "1ba20dfbc\nFix ydb read rows timeout after ds tablets restart (#17925) (#17947)",
+        "1ba20dfbc",
         "Fix ydb read rows timeout after ds tablets restart (#17925) (#17947)",
         "Fix ydb read rows timeout after ds tablets restart")
 
@@ -57,7 +57,7 @@ class CommitsSet:
         self.by_pr = {}
         self.by_hash = {}
         for commit in commits:
-            self.by_hash[commit.commit_hash] = commit
+            self.by_hash[commit.full_commit_hash] = commit
             self.by_title[commit.commit_normalized_title] = commit
             for pr in commit.prs:
                 self.by_pr[pr] = commit
@@ -233,6 +233,7 @@ def main():
     commits_count_in_command = max_commits_per_one_run
     step = 1
     commits_description = ''
+    advised_to_pick = set()
     print(f"\nCherry-pick commands:")
     for commit in commits_to_merge:
         if commits_count_in_command == 0:
@@ -249,8 +250,14 @@ def main():
         else:
             commit_to_pick = commit
 
-        commits_count_in_command -= 1
-        cherry_pick_command += f" {commit_to_pick.commit_hash}"
+        skip = False
+        if commit_to_pick.full_commit_hash in advised_to_pick:
+            skip = True
+        advised_to_pick.add(commit_to_pick.full_commit_hash)
+
+        if not skip:
+            commits_count_in_command -= 1
+            cherry_pick_command += f" {commit_to_pick.full_commit_hash}"
 
         commits_description += f"\n- Branch commit: {commit.commit_title} - {commit.github_link()}"
         if len(commit.cherry_picked_from) > 0:
@@ -259,10 +266,12 @@ def main():
             commits_description += f"\nMain commit: {main_commit.commit_title} - {main_commit.github_link()}"
         else:
             commits_description += f"\nMain commit: not found"
+        if skip:
+            commits_description += f"\n// Skipped commit {commit_to_pick.full_commit_hash} (already picked above)"
     if commits_description:
         print(f"\n{step}. {cherry_pick_command}")
         print(commits_description)
-    print(f"\n\nThere are {len(commits_to_merge)} commits to merge totally")
+    print(f"\n\nThere are {len(advised_to_pick)} commits to merge totally")
 
 if __name__ == "__main__":
     main()
