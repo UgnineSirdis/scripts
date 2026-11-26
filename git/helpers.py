@@ -1,8 +1,11 @@
+import json
 import subprocess
 import re
 
 
 debug_log = False  # Set to True to enable debug logging
+
+GITHUB_REPO = "ydb-platform/ydb"
 
 
 def run_capture_output(args):
@@ -201,7 +204,7 @@ class GitLogItem:
         self.prs = [int(pr_id) for pr_id in matches]
 
     def github_link(self):
-        return f"https://github.com/ydb-platform/ydb/commit/{self.commit_hash}"
+        return f"https://github.com/{GITHUB_REPO}/commit/{self.commit_hash}"
 
     @property
     def full_commit_hash(self):
@@ -225,6 +228,64 @@ def get_log(branch, from_commit=None):
         if i:
             result.append(GitLogItem(i))
     return result
+
+
+def get_parents(commit_hash):
+    return run_git(["rev-list", "--parents", "-n", "1", commit_hash]).split()[1:]
+
+
+def run_gh_api(path):
+    args = ["gh", "api", f"repos/{GITHUB_REPO}/{path}"]
+    if debug_log:
+        print(f"Running gh command: {' '.join(args)}")
+    return json.loads(run_capture_output(args))
+
+
+def get_pr_info(pr_number):
+    return run_gh_api(f"pulls/{pr_number}")
+
+
+def get_commit_pr(commit_hash):
+    """
+    Get the number of the merged GitHub PR that brought the commit, or None if there is no such PR.
+    """
+    full_hash = get_full_commit_hash(commit_hash)
+    prs = [pr for pr in run_gh_api(f"commits/{full_hash}/pulls") if pr["merged_at"]]
+
+    # A squash or rebase merge creates the commit itself, so this PR is the commit's origin.
+    # Otherwise the commit came with a merge commit and can also be a part of PRs to other branches.
+    for pr in prs:
+        if pr["merge_commit_sha"] == full_hash:
+            return pr["number"]
+    if prs:
+        return min(prs, key=lambda pr: pr["merged_at"])["number"]
+    return None
+
+
+def is_suspicious_squash_pr(commit_hash):
+    """
+    Return PR number if the commit came with a PR that squashed several commits into one,
+    so the original commits can't be found in the branch by their hashes or titles.
+    """
+    pr_number = get_commit_pr(commit_hash)
+    if pr_number is None:
+        return None
+    pr = get_pr_info(pr_number)
+    if pr["commits"] <= 1:
+        return None
+
+    # The given commit may be the first copy made by a rebase merge, and its parent is the base branch,
+    # so look at the last commit the PR put into the branch instead.
+    parents = get_parents(pr["merge_commit_sha"])
+    if len(parents) > 1:
+        return None
+
+    # In a rebase merge the parent is the previous copy from the same PR,
+    # in a squash merge it is the base branch head.
+    if get_commit_pr(parents[0]) != pr_number:
+        return pr_number
+    else:
+        return None
 
 
 def get_changed_files(commit_hash):

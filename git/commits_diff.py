@@ -268,6 +268,9 @@ def main():
             commits_description += f"\nMain commit: not found"
         if skip:
             commits_description += f"\n// Skipped commit {commit_to_pick.full_commit_hash} (already picked above)"
+        squash_pr = helpers.is_suspicious_squash_pr(commit.full_commit_hash)
+        if squash_pr:
+            commits_description += f"\n// Suspicious squash PR found: https://github.com/ydb-platform/ydb/pull/{squash_pr}"
     if commits_description:
         print(f"\n{step}. {cherry_pick_command}")
         print(commits_description)
