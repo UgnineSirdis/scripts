@@ -1,18 +1,37 @@
 #! /usr/bin/env python3
 # -*- coding: utf-8 -*-
 
+import argparse
+
 import helpers
 
 
 main_branch = "main"
 
 # Existing Nebius branch to which we have ported changes
-nebius_branch = "stream-nb-25-2"
+default_nebius_branch = "stream-nb-25-2"
 
 # Stable branch/tag from which we want to make a new Nebius branch
-upstream_stable_branch = "25.3.1.27"
+default_upstream_branch = "25.3.1.27"
 
 min_title_length = 15
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        usage="%(prog)s options",
+        description="Commits diff",
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter
+    )
+    parser.add_argument(
+        "-n", "--nebius-branch", help="existing Nebius branch to which we have ported changes",
+        default=default_nebius_branch
+    )
+    parser.add_argument(
+        "-u", "--upstream-branch", help="upstream stable branch/tag from which we want to make a new Nebius branch",
+        default=default_upstream_branch
+    )
+    return parser.parse_args()
 
 
 def print_commits(branch_name, commits):
@@ -110,55 +129,13 @@ def is_one_of_branches_ancestor(commit_hash, branches):
 
 
 def main():
+    args = parse_args()
+
     test_commit_parsing()
     test_truncated_title_search()
 
-    upstream_stable_branches = [
-        upstream_stable_branch,
-        # "remotes/upstream/stable-24-3",
-        # "remotes/upstream/stable-24-3-10-analytics",
-        # "remotes/upstream/stable-24-3-10-hotfix",
-        # "remotes/upstream/stable-24-3-11-hotfix",
-        # "remotes/upstream/stable-24-3-13-enterprise",
-        # "remotes/upstream/stable-24-3-13-hotfix",
-        # "remotes/upstream/stable-24-3-13-hotfix-yasubd",
-        # "remotes/upstream/stable-24-3-14-cs",
-        # "remotes/upstream/stable-24-3-15-hotfix",
-        # "remotes/upstream/stable-24-3-6-logbroker",
-        # "remotes/upstream/stable-24-3-7-hotfix",
-        # "remotes/upstream/stable-24-3-8-analytics",
-        # "remotes/upstream/stable-24-3-8-analytics-misha",
-        # "remotes/upstream/stable-24-3-9-cs",
-        # "remotes/upstream/stable-24-3-9-hotfix",
-        # "remotes/upstream/stable-24-3-enterprise",
-        # "remotes/upstream/stable-24-4",
-        # "remotes/upstream/stable-24-4-1-hotfix",
-        # "remotes/upstream/stable-24-4-2-hotfix",
-        # "remotes/upstream/stable-24-4-2-hotfix-backport/1",
-        # "remotes/upstream/stable-24-4-3-hotfix",
-        # "remotes/upstream/stable-24-4-4-hotfix",
-        # "remotes/upstream/stable-24-4-analytics",
-        # "remotes/upstream/stable-24-4-compatibility-patch",
-        # "remotes/upstream/stable-24-4-enterprise",
-        # "remotes/upstream/stable-24-4-version-definition",
-        # "remotes/upstream/stable-25-1",
-        # "remotes/upstream/stable-25-1-1",
-        # "remotes/upstream/stable-25-1-1-13-hotfix",
-        # "remotes/upstream/stable-25-1-1-17-hotfix",
-        # "remotes/upstream/stable-25-1-1-18-hotfix",
-        # "remotes/upstream/stable-25-1-1-19",
-        # "remotes/upstream/stable-25-1-1-19-hotfix",
-        # "remotes/upstream/stable-25-1-1-9-hotfix",
-        # "remotes/upstream/stable-25-1-2",
-        # "remotes/upstream/stable-25-1-2-4-hotfix",
-        # "remotes/upstream/stable-25-1-2-7-rc",
-        # "remotes/upstream/stable-25-1-3",
-        # "remotes/upstream/stable-25-1-4",
-        # "remotes/upstream/stable-25-1-4-17-hotfix",
-        # "remotes/upstream/stable-25-1-4-7-hotfix",
-        # "remotes/upstream/stable-25-1-analytics",
-        # "remotes/upstream/stable-25-3",
-        # "remotes/upstream/stable-25-3-1",
+    upstream_branches = [
+        args.upstream_branch,
         "25.2.1.26",
         "25.1.4.18",
     ]
@@ -185,17 +162,17 @@ def main():
         "bbf6fb4c2c60296de89d8c1e4c70a6e684b668c8",
     }
 
-    diverge_commit = helpers.get_diverge_commit(upstream_stable_branch, nebius_branch)
-    print(f"Diverge commit between {nebius_branch} and {upstream_stable_branch}: {diverge_commit}")
+    diverge_commit = helpers.get_diverge_commit(args.upstream_branch, args.nebius_branch)
+    print(f"Diverge commit between {args.nebius_branch} and {args.upstream_branch}: {diverge_commit}")
 
-    diverge_main_commit = helpers.get_diverge_commit(main_branch, nebius_branch)
-    print(f"Diverge commit between {nebius_branch} and {main_branch}: {diverge_main_commit}")
+    diverge_main_commit = helpers.get_diverge_commit(main_branch, args.nebius_branch)
+    print(f"Diverge commit between {args.nebius_branch} and {main_branch}: {diverge_main_commit}")
 
-    commits_nebius = helpers.get_log(nebius_branch, diverge_commit)
-    print_commits(nebius_branch, commits_nebius)
+    commits_nebius = helpers.get_log(args.nebius_branch, diverge_commit)
+    print_commits(args.nebius_branch, commits_nebius)
 
-    commits_stable = helpers.get_log(upstream_stable_branch, diverge_commit)
-    print_commits(upstream_stable_branch, commits_stable)
+    commits_stable = helpers.get_log(args.upstream_branch, diverge_commit)
+    print_commits(args.upstream_branch, commits_stable)
 
     commits_main = helpers.get_log(main_branch, diverge_main_commit)
     print_commits(main_branch, commits_main)
@@ -211,13 +188,13 @@ def main():
             if commit.commit_hash in dont_merge_exceptions:
                 print(f"Skipping commit {commit.commit_hash} - {commit.commit_title} due to exception")
                 continue
-            if is_one_of_branches_ancestor(commit.commit_hash, upstream_stable_branches):
+            if is_one_of_branches_ancestor(commit.commit_hash, upstream_branches):
                 continue
             if helpers.changes_only(commit.commit_hash, exclude_dirs, exclude_files):
                 print(f"Skipping commit {commit.commit_hash} - {commit.commit_title}: changes only excluded files/dirs")
                 continue
 
-            print(f"Found absent commit in {upstream_stable_branch}: {commit.commit_hash} - {commit.commit_title}")
+            print(f"Found absent commit in {args.upstream_branch}: {commit.commit_hash} - {commit.commit_title}")
             commits_to_merge.append(commit)
 
             main_commit = main_commits_set.find_commit(commit)
