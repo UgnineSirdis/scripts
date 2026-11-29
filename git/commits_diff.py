@@ -12,6 +12,8 @@ nebius_branch = "stream-nb-25-2"
 # Stable branch/tag from which we want to make a new Nebius branch
 upstream_stable_branch = "25.3.1.27"
 
+min_title_length = 15
+
 
 def print_commits(branch_name, commits):
     print(f"\n\nBranch {branch_name}:")
@@ -32,6 +34,12 @@ def test_commit_parsing():
         "1ba20dfbc",
         "Fix ydb read rows timeout after ds tablets restart (#17925) (#17947)",
         "Fix ydb read rows timeout after ds tablets restart")
+    test_commit_parsing_case(
+        "e87f5105b2c8e26d7ec073a9aee4e61be66214b5\nworkaround for uptime sorting with nbs/nfs nodes - merge stream-nb-25-1 (#51909)",
+        "e87f5105b2c8e26d7ec073a9aee4e61be66214b5",
+        "workaround for uptime sorting with nbs/nfs nodes - merge stream-nb-25-1 (#51909)",
+        "workaround for uptime sorting with nbs/nfs nodes"
+    )
 
 
 def test_truncated_title_search():
@@ -43,13 +51,6 @@ def test_truncated_title_search():
     assert CommitsSet([other]).find_commit(cut) is None
 
 
-def make_commits_map(commits):
-    commits_map = {}
-    for commit in commits:
-        commits_map[commit.commit_normalized_title] = commit
-    return commits_map
-
-
 class CommitsSet:
     def __init__(self, commits):
         self.commits = commits
@@ -58,7 +59,8 @@ class CommitsSet:
         self.by_hash = {}
         for commit in commits:
             self.by_hash[commit.full_commit_hash] = commit
-            self.by_title[commit.commit_normalized_title] = commit
+            if len(commit.commit_normalized_title) >= min_title_length:
+                self.by_title[commit.commit_normalized_title] = commit
             for pr in commit.prs:
                 self.by_pr[pr] = commit
 
@@ -77,9 +79,10 @@ class CommitsSet:
             if found:
                 return found
 
-        found = self.by_title.get(commit.commit_normalized_title)
-        if found:
-            return found
+        if len(commit.commit_normalized_title) >= min_title_length:
+            found = self.by_title.get(commit.commit_normalized_title)
+            if found:
+                return found
 
         # GitHub cuts too long titles with "…": look for a full title starting with the part before it
         dots_pos = commit.commit_title.find("…")

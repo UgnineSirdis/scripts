@@ -1,9 +1,12 @@
 import json
 import subprocess
 import re
+import inspect
 
 
 debug_log = False  # Set to True to enable debug logging
+trace_log = True  # Set to True to enable trace logging
+
 
 GITHUB_REPO = "ydb-platform/ydb"
 
@@ -103,33 +106,39 @@ class GitLogItem:
     def __repr__(self):
         return self.__str__()
 
+    def trace_remove(self, prev_title, f_name):
+        changed = self.commit_normalized_title != prev_title
+        if trace_log and changed:
+            print(f"Normalizing title with {f_name}: \"{prev_title}\" -> \"{self.commit_normalized_title}\"")
+        return changed
+
     def remove_prs_from_title(self):
         prev_title = self.commit_normalized_title
         title = self.commit_normalized_title.strip()
         title = re.sub(r'\s*\(#\d+\)$', '', title)
         self.commit_normalized_title = title.strip()
-        return self.commit_normalized_title != prev_title
+        return self.trace_remove(prev_title, inspect.currentframe().f_code.co_name)
 
     def remove_stable_branch_from_title(self):
         merge_into_regexp = r'^([mM]erge\s*((to)|(into)\s*)?)?'
         branch_name_regexp = r'(([Ss]table-)|([Ss]tream-nb-)|([Nn]ebius[-\s]))?'
         branch_number_regexp = r'\d+[-.\s]\d+([-.\s]\d+)?([-.\s](\d+)|(hotfix))?([-.\s]\d+)?'
         regexp = merge_into_regexp + r'\[?' + branch_name_regexp + branch_number_regexp + r'\]?([:.\s])?'
-        return self.remove_regexp(regexp)
+        return self.remove_regexp(regexp, inspect.currentframe().f_code.co_name)
 
     def remove_stable_branch_from_title_end(self):
         branch_name_regexp = r'(([Ss]table-)|([Ss]tream-nb-)|([Nn]ebius[-\s]))?'
         branch_number_regexp = r'\d+[-.\s]\d+([-.\s]\d+)?([-.\s](\d+)|(hotfix))?([-.\s]\d+)?'
         regexp = r'\s*\(?' + branch_name_regexp + branch_number_regexp + r'\)?\s*$'
-        return self.remove_regexp(regexp)
+        return self.remove_regexp(regexp, inspect.currentframe().f_code.co_name)
 
     def remove_ticket_from_begin(self):
         regexp = r'^\(?\[?[A-Z]+\-\d+\]?\)?:?'
-        return self.remove_regexp(regexp)
+        return self.remove_regexp(regexp, inspect.currentframe().f_code.co_name)
 
     def remove_ticket_from_end(self):
         regexp = r'\(?\[?[A-Z]+\-\d+\]?\)?\s*$'
-        return self.remove_regexp(regexp)
+        return self.remove_regexp(regexp, inspect.currentframe().f_code.co_name)
 
     def remove_github_dots_sign(self):
         prev_title = self.commit_normalized_title
@@ -147,12 +156,12 @@ class GitLogItem:
         self.commit_normalized_title = title.strip()
         return self.commit_normalized_title != prev_title
 
-    def remove_regexp(self, regexp):
+    def remove_regexp(self, regexp, f_name):
         prev_title = self.commit_normalized_title
         title = self.commit_normalized_title.strip()
         title = re.sub(regexp, '', title)
         self.commit_normalized_title = title.strip()
-        return self.commit_normalized_title != prev_title
+        return self.trace_remove(prev_title, f_name)
 
     def remove_brackets(self):
         prev_title = self.commit_normalized_title
@@ -162,7 +171,7 @@ class GitLogItem:
         if title.startswith("[ ]"):
             title = title[3:]
         self.commit_normalized_title = title.strip()
-        return self.commit_normalized_title != prev_title
+        return self.trace_remove(prev_title, inspect.currentframe().f_code.co_name)
 
     def remove_merge_marker(self):
         prev_title = self.commit_normalized_title
@@ -177,9 +186,9 @@ class GitLogItem:
         ]
         for marker in merge_markers:
             if title.endswith(marker):
-                title = title[len(marker):]
+                title = title[:len(title) - len(marker)]
         self.commit_normalized_title = title.strip()
-        return self.commit_normalized_title != prev_title
+        return self.trace_remove(prev_title, inspect.currentframe().f_code.co_name)
 
     def remove_something(self):
         return self.remove_prs_from_title() or \
