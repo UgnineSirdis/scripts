@@ -1,5 +1,5 @@
 {
-  description = "Home Manager configuration of ugninesirdis";
+  description = "Home Manager configuration";
 
   inputs = {
     # Specify the source of Home Manager and Nixpkgs.
@@ -13,11 +13,11 @@
   outputs =
     { nixpkgs, home-manager, ... }:
     let
-      system = "aarch64-linux";
+      system = builtins.currentSystem;
       pkgs = nixpkgs.legacyPackages.${system};
     in
     {
-      homeConfigurations."ugninesirdis" = home-manager.lib.homeManagerConfiguration {
+      homeConfigurations."portable" = home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
 
         # Specify your home configuration modules here, for example,

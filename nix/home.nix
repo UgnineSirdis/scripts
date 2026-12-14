@@ -1,10 +1,19 @@
 { config, pkgs, ... }:
 
+let
+  username = builtins.getEnv "HM_USERNAME";
+  homeDirectory = builtins.getEnv "HM_HOME";
+in
 {
-  # Home Manager needs a bit of information about you and the paths it should
-  # manage.
-  home.username = "ugninesirdis";
-  home.homeDirectory = "/home/ugninesirdis";
+  assertions = [
+    {
+      assertion = username != "" && homeDirectory != "";
+      message = "Pass HM_USERNAME and HM_HOME";
+    }
+  ];
+
+  home.username = username;
+  home.homeDirectory = homeDirectory;
 
   # This value determines the Home Manager release that your configuration is
   # compatible with. This helps avoid breakage when a new Home Manager release
@@ -17,7 +26,18 @@
 
   # The home.packages option allows you to install Nix packages into your
   # environment.
-  home.packages = [
+  home.packages = with pkgs; [
+    curl
+    jq
+    ripgrep
+    fd
+    tree
+    htop
+    gh
+    glab
+
+    emacs
+
     # # Adds the 'hello' command to your environment. It prints a friendly
     # # "Hello, world!" when run.
     # pkgs.hello
@@ -68,7 +88,57 @@
   #  /etc/profiles/per-user/ugninesirdis/etc/profile.d/hm-session-vars.sh
   #
   home.sessionVariables = {
-    # EDITOR = "emacs";
+    EDITOR = "emacs";
+  };
+
+  programs.git = {
+    enable = true;
+    lfs.enable = true;
+
+    settings = {
+      alias = {
+        st = "status";
+        ci = "commit";
+        br = "branch";
+        co = "checkout";
+        backport = "!f() { set -x; git cherry-pick -X ignore-space-at-eol -x \"$@\"; }; f";
+        lg = "log --graph";
+      };
+
+      user = {
+        name = "Vasily Gerasimov";
+        email = "UgnineSirdis@ydb.tech";
+      };
+
+      core.editor = "emacs";
+      fetch.prune = true;
+      merge.conflictStyle = "zdiff3";
+      rerere.enabled = true;
+      protocol.version = 2;
+
+      credential = {
+        "https://github.com".helper = [
+          ""
+          "!${pkgs.gh}/bin/gh auth git-credential"
+        ];
+        "https://gitlab.nebius.dev".helper = [
+          ""
+          "!${pkgs.glab}/bin/glab auth git-credential"
+        ];
+      };
+    };
+
+    includes = map (directory: {
+      condition = "gitdir:~/${directory}/";
+      contents = {
+        user = {
+          name = "Vasilii Gerasimov";
+          email = "galaxycrab@nebius.com";
+        };
+        url."git@gitlab.nebius.dev:".insteadOf = "https://gitlab.nebius.dev/";
+        protocol.version = 2;
+      };
+    }) [ "nebo" "manifests" ];
   };
 
   # Let Home Manager install and manage itself.
