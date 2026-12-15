@@ -1,8 +1,7 @@
 {
-  description = "Home Manager configuration";
+  description = "Home Manager configurations for remote hosts and workstations";
 
   inputs = {
-    # Specify the source of Home Manager and Nixpkgs.
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
@@ -15,17 +14,17 @@
     let
       system = builtins.currentSystem;
       pkgs = nixpkgs.legacyPackages.${system};
+      mkHome = profile: home-manager.lib.homeManagerConfiguration {
+        inherit pkgs;
+        modules = [ profile ];
+      };
     in
     {
-      homeConfigurations."portable" = home-manager.lib.homeManagerConfiguration {
-        inherit pkgs;
-
-        # Specify your home configuration modules here, for example,
-        # the path to your home.nix.
-        modules = [ ./home.nix ];
-
-        # Optionally use extraSpecialArgs
-        # to pass through arguments to home.nix
+      homeConfigurations = {
+        remote = mkHome ./profiles/remote.nix;
+        nebius-remote = mkHome ./profiles/nebius-remote.nix;
+        workstation = mkHome ./profiles/workstation.nix;
+        nebius-workstation = mkHome ./profiles/nebius-workstation.nix;
       };
     };
 }
