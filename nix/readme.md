@@ -1,6 +1,13 @@
 # Nix environment
 
-The scripts expect this repository at `~/scripts` and can be called from any directory.
+## Profiles
+
+| Profile | Purpose |
+| --- | --- |
+| `remote` | Environment for remote machines accessed over SSH |
+| `nebius-remote` | Environment for remote machines with Nebius-specific settings |
+| `workstation` | Environment for a local workstation |
+| `nebius-workstation` | Environment for a local workstation with Nebius-specific settings |
 
 ## Install Nix on Ubuntu
 
@@ -10,24 +17,24 @@ The scripts expect this repository at `~/scripts` and can be called from any dir
 
 Open a new terminal afterward so `nix` is available.
 
-## Apply configuration changes
-
-Requires Home Manager to be installed. After editing the configuration or pulling changes from Git:
+## First activation
 
 ```bash
-~/scripts/nix/switch_packages.sh
+NIX_CONFIGURATION=nebius-remote ~/scripts/nix/first_switch.sh
 ```
 
-This builds and applies the configuration using the current `flake.lock`.
+## Apply configuration changes
+
+After editing the configuration or pulling changes from Git:
+
+```bash
+NIX_CONFIGURATION=nebius-remote ~/scripts/nix/switch_packages.sh
+```
 
 ## Update package versions
 
 ```bash
-~/scripts/nix/update_packages.sh
+NIX_CONFIGURATION=nebius-remote ~/scripts/nix/update_packages.sh
 ```
 
-This updates `flake.lock`, builds the new environment, and applies it. Commit the updated lock file.
-
-## Debugging
-
-The commented build commands in the scripts are kept for debugging. To check a build without applying it, run only the build command.
+This updates package versions and applies the selected profile. Commit the updated `flake.lock`.
