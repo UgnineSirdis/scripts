@@ -50,6 +50,7 @@ in
     procps
     gh
     glab
+    awscli2
     diffutils
     colordiff
     openssl
