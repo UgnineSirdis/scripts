@@ -8,7 +8,10 @@ let
   };
 in
 {
-  imports = [ ./modules/git.nix ];
+  imports = [
+    ./modules/git.nix
+    ./modules/tmux.nix
+  ];
 
   assertions = [
     {
