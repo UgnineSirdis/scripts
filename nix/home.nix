@@ -9,6 +9,7 @@ let
 in
 {
   imports = [
+    ./modules/bash.nix
     ./modules/git.nix
     ./modules/nix.nix
     ./modules/tmux.nix
@@ -28,7 +29,6 @@ in
   home.stateVersion = "26.11";
 
   home.packages = with pkgs; [
-    bash
     coreutils
     findutils
     gnugrep
