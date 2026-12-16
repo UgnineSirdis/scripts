@@ -39,6 +39,7 @@ in
     patch
     vim
     curl
+    grpcurl
     wget
     jq
     ripgrep
