@@ -74,6 +74,12 @@ in
     # python
     python3
     ruff
+
+    # go
+    go
+    gopls
+    gotools
+    delve
   ];
 
   programs.emacs = {
