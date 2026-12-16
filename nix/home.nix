@@ -1,8 +1,9 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 let
   username = builtins.getEnv "HM_USERNAME";
   homeDirectory = builtins.getEnv "HM_HOME";
+  tempDirectory = "${homeDirectory}/tmp";
   helm = pkgs.wrapHelm pkgs.kubernetes-helm {
     plugins = [ pkgs.kubernetes-helmPlugins.helm-diff ];
   };
@@ -91,7 +92,14 @@ in
     package = pkgs.emacs-nox;
   };
 
-  home.sessionVariables.EDITOR = "emacs";
+  home.sessionVariables = {
+    EDITOR = "emacs";
+    TMPDIR = tempDirectory;
+  };
+
+  home.activation.createTempDirectory = lib.hm.dag.entryBetween [ "linkGeneration" ] [ "writeBoundary" ] ''
+    run mkdir -p -m 700 -- ${lib.escapeShellArg tempDirectory}
+  '';
 
   programs.home-manager.enable = true;
 }
