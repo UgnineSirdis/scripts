@@ -31,6 +31,10 @@ in
     htop
     gh
     glab
+
+    # python
+    python3
+    ruff
   ];
 
   programs.emacs = {
