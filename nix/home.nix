@@ -3,6 +3,9 @@
 let
   username = builtins.getEnv "HM_USERNAME";
   homeDirectory = builtins.getEnv "HM_HOME";
+  helm = pkgs.wrapHelm pkgs.kubernetes-helm {
+    plugins = [ pkgs.kubernetes-helmPlugins.helm-diff ];
+  };
 in
 {
   imports = [ ./modules/git.nix ];
@@ -23,14 +26,50 @@ in
   xdg.configFile."nix/nix.conf".source = ./configs/nix.conf;
 
   home.packages = with pkgs; [
+    bash
+    coreutils
+    findutils
+    gnugrep
+    gnused
+    file
+    less
+    patch
+    vim
     curl
+    wget
     jq
     ripgrep
     fd
+    fzf
     tree
     htop
+    procps
     gh
     glab
+    diffutils
+    colordiff
+    openssl
+    openssh
+    rsync
+    dig
+    iputils
+    netcat
+    shellcheck
+
+    # archives
+    gnutar
+    gzip
+    unzip
+    xz
+    zip
+    zstd
+
+    # kubernetes
+    yq-go
+    kubectl
+    k9s
+    helm
+    (helmfile.override { inherit (helm) pluginsDir; })
 
     # python
     python3
