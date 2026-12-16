@@ -10,6 +10,7 @@ in
 {
   imports = [
     ./modules/git.nix
+    ./modules/nix.nix
     ./modules/tmux.nix
   ];
 
@@ -25,8 +26,6 @@ in
 
   # Compatibility baseline; do not change automatically with package updates.
   home.stateVersion = "26.11";
-
-  xdg.configFile."nix/nix.conf".source = ./configs/nix.conf;
 
   home.packages = with pkgs; [
     bash
