@@ -40,6 +40,7 @@ in
 {
   programs.bash = {
     enable = true;
+    sessionVariables.NIX_CONFIGURATION = builtins.getEnv "NIX_CONFIGURATION";
 
     bashrcExtra = ''
       if [[ $- == *i* && -r /etc/skel/.bashrc ]]; then

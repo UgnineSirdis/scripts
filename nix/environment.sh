@@ -24,3 +24,5 @@ export NIX_CONFIGURATION
 
 # Keep result files in the Nix configuration directory.
 cd "$NIX_FILES"
+
+printf 'Applying Nix configuration: %s\n' "$NIX_CONFIGURATION"
