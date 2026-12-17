@@ -1,12 +1,6 @@
-{ lib, ... }:
+{ config, lib, ... }:
 
 let
-  serverNames = {
-    ydb-common1-ivm = "ydb1";
-    ydb-common2-ivm = "ydb2";
-    galaxycrab-ivm = "ivm";
-  };
-
   colors = builtins.mapAttrs (_: code: ''\[\e[${code}m\]'') {
     black = "0;30";
     darkGrey = "1;30";
@@ -38,7 +32,13 @@ let
   '';
 in
 {
-  programs.bash = {
+  options.programs.bash.serverNames = lib.mkOption {
+    type = lib.types.attrsOf lib.types.str;
+    default = { };
+    description = "Bash prompt display names keyed by the short hostname.";
+  };
+
+  config.programs.bash = {
     enable = true;
     sessionVariables.NIX_CONFIGURATION = builtins.getEnv "NIX_CONFIGURATION";
 
@@ -60,7 +60,7 @@ in
 
     initExtra = ''
       case "''${HOSTNAME%%.*}" in
-        ${lib.concatMapAttrsStringSep "\n" promptForHost serverNames}
+        ${lib.concatMapAttrsStringSep "\n" promptForHost config.programs.bash.serverNames}
         *) PS1=${formatPrompt ''"''${HOSTNAME%%.*}"''} ;;
       esac
     '';

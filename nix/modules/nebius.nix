@@ -6,6 +6,12 @@ let
   bazel = ''"${repositoryRoot}/bazel"'';
 in
 {
+  programs.bash.serverNames = {
+    ydb-common1-ivm = "ydb1";
+    ydb-common2-ivm = "ydb2";
+    galaxycrab-ivm = "ivm";
+  };
+
   programs.bash.shellAliases = {
     cdr = ''cd -- "${repositoryRoot}"'';
 
