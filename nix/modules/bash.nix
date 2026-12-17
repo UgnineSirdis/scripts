@@ -40,6 +40,13 @@ in
 {
   programs.bash = {
     enable = true;
+
+    bashrcExtra = ''
+      if [[ $- == *i* && -r /etc/skel/.bashrc ]]; then
+        . /etc/skel/.bashrc
+      fi
+    '';
+
     shellAliases = {
       ll = "ls -alF --color=auto";
       ".." = "cd ..";
