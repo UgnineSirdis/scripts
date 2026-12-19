@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   colors = builtins.mapAttrs (_: code: ''\[\e[${code}m\]'') {
@@ -30,6 +30,8 @@ let
       PS1=${formatPrompt (lib.escapeShellArg name)}
       ;;
   '';
+
+  sshAgentSocket = ''"$HOME/.ssh/ssh_auth_sock"'';
 in
 {
   options.programs.bash.serverNames = lib.mkOption {
@@ -63,6 +65,16 @@ in
         ${lib.concatMapAttrsStringSep "\n" promptForHost config.programs.bash.serverNames}
         *) PS1=${formatPrompt ''"''${HOSTNAME%%.*}"''} ;;
       esac
+
+      # Use a stable SSH agent socket path for tmux panes.
+      if [[ -S "''${SSH_AUTH_SOCK:-}" && ! -S ${sshAgentSocket} && ( -L ${sshAgentSocket} || ! -e ${sshAgentSocket} ) ]] \
+          && ${pkgs.coreutils}/bin/mkdir -p -m 700 -- "$HOME/.ssh" \
+          && ${pkgs.coreutils}/bin/ln -sfnT -- "$SSH_AUTH_SOCK" ${sshAgentSocket}; then
+        export PREV_SSH_AUTH_SOCK="$SSH_AUTH_SOCK"
+      fi
+      if [[ -S ${sshAgentSocket} || ! -S "''${SSH_AUTH_SOCK:-}" ]]; then
+        export SSH_AUTH_SOCK=${sshAgentSocket}
+      fi
     '';
   };
 }
