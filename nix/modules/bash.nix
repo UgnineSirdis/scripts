@@ -53,6 +53,7 @@ in
     shellAliases = {
       ll = "ls -alF --color=auto";
       ".." = "cd ..";
+      clear_vscode_proc = "pgrep -f -u $USER .vscode-server | xargs --no-run-if-empty kill && pgrep -f -u $USER .ya/tools | xargs --no-run-if-empty kill";
 
       # tmux
       ta = "tmux -CC attach -t";
