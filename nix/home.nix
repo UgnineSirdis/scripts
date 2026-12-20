@@ -72,6 +72,7 @@ in
     # kubernetes
     yq-go
     kubectl
+    teleport.client
     k9s
     helm
     (helmfile.override { inherit (helm) pluginsDir; })
