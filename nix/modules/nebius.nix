@@ -1,9 +1,91 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 let
   repositoryRoot = "$(${pkgs.python3}/bin/python3 ${../../repository_root.py})";
   ya = ''"${repositoryRoot}/ya"'';
   bazel = ''"${repositoryRoot}/bazel"'';
+
+  ydbClusterAliasesFor = name: cluster: namespace: jumpNamespace: profile:
+    let
+      region = builtins.head (lib.splitString "-" cluster);
+      context = "bastion-${region}-${cluster}";
+    in
+    {
+      "jump-${name}" = "tsh kube login --proxy=bastion.${region}.nebiusinfra.net:443 ${cluster} && kubectl exec -it ydb-jump-host-0 -n ${jumpNamespace} -- env YDB_TOKEN=$(npc --profile ${profile} iam get-access-token) bash";
+      "k9s-${name}" = "kubectl config use-context ${context} && k9s -n ${namespace}";
+    };
+
+  ydbAliases = lib.mergeAttrsList [
+    (ydbClusterAliasesFor "test" "man-common-testing" "ydb-global" "ydb-global" "testing")
+    (ydbClusterAliasesFor "test-man-disks-ext" "man-compute-testing" "ydb-disks-ext" "ydb-disks-ext" "testing")
+    (ydbClusterAliasesFor "test-man-disks-int" "man-common-testing" "ydb-disks-int" "ydb-global" "testing")
+    (ydbClusterAliasesFor "test-man-s3" "man-common-testing" "ydb-s3-pre" "ydb-global" "testing")
+    (ydbClusterAliasesFor "test-man-s3-beta" "man-common-testing" "ydb-s3" "ydb-global" "testing")
+    (ydbClusterAliasesFor "test-kcs" "kcs-common-testing" "ydb-global" "ydb-global" "testing")
+    (ydbClusterAliasesFor "test-kcs-disks-ext" "kcs-compute-testing" "ydb-disks-ext" "ydb-disks-ext" "testing")
+    (ydbClusterAliasesFor "test-kcs-disks-int" "kcs-common-testing" "ydb-disks-int" "ydb-global" "testing")
+    (ydbClusterAliasesFor "dev" "man-ydb-dev" "ydb-dev" "ydb-dev" "testing")
+    (ydbClusterAliasesFor "slice" "man-ydb-dev" "ydb-slice-1" "ydb-dev" "testing")
+    (ydbClusterAliasesFor "dev-disks" "man-ydb-dev" "ydb-disks-dev" "ydb-dev" "testing")
+    (ydbClusterAliasesFor "dev-s3" "man-ydb-dev" "ydb-s3-dev" "ydb-dev" "testing")
+    (ydbClusterAliasesFor "dev-fullflash" "man-ydb-dev" "ydb-fullflash-dev" "ydb-dev" "testing")
+    (ydbClusterAliasesFor "dev-fullflash-perf" "man-ydb-dev" "ydb-fullflash-env-perf" "ydb-dev" "testing")
+    (ydbClusterAliasesFor "dev-fullflash-s1" "man-ydb-dev" "ydb-fullflash-env-s1" "ydb-dev" "testing")
+    (ydbClusterAliasesFor "dev-fullflash-storage" "man-ydb-dev" "ydb-fullflash-env-storage" "ydb-dev" "testing")
+    (ydbClusterAliasesFor "preprod-man-disks-ext" "man-compute-preprod" "ydb-disks-ext" "ydb" "testing")
+
+    (ydbClusterAliasesFor "prod-bic" "bic-common-prod" "ydb-common" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-bic-disks-ext" "bic-compute-prod" "ydb-disks-ext-a" "ydb-disks-ext-a" "prod")
+    (ydbClusterAliasesFor "prod-bic-disks-int" "bic-common-prod" "ydb-disks-int-a" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-bst" "bst-common-prod" "ydb-common" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-bst-disks-ext" "bst-compute-prod" "ydb-disks-ext-a" "ydb-disks-ext-a" "prod")
+    (ydbClusterAliasesFor "prod-bst-disks-int" "bst-common-prod" "ydb-disks-int-a" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-eee" "eee-common-prod" "ydb-common" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-eee-disks-ext" "eee-compute-prod" "ydb-disks-ext-a" "ydb-disks-ext-a" "prod")
+    (ydbClusterAliasesFor "prod-eee-disks-int" "eee-common-prod" "ydb-disks-int-a" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-irg" "irg-common-prod" "ydb-common" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-irg-disks-ext" "irg-compute-prod" "ydb-disks-ext-a" "ydb-disks-ext-a" "prod")
+    (ydbClusterAliasesFor "prod-irg-disks-int" "irg-common-prod" "ydb-disks-int-a" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-irg-s3" "irg-common-prod" "ydb-s3" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-kao" "kao-common-prod" "ydb-common" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-kao-disks-ext" "kao-compute-prod" "ydb-disks-ext-a" "ydb-disks-ext-a" "prod")
+    (ydbClusterAliasesFor "prod-kao-disks-int" "kao-common-prod" "ydb-disks-int-a" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-kcs" "kcs-common-prod" "ydb-common" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-kcs-disks-ext" "kcs-compute-prod" "ydb-disks-ext-a" "ydb-disks-ext-a" "prod")
+    (ydbClusterAliasesFor "prod-kcs-disks-int" "kcs-common-prod" "ydb-disks-int-a" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-kcs-s3" "kcs-common-prod" "ydb-s3" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-kef" "kef-common-prod" "ydb-common" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-kef-disks-ext" "kef-compute-prod" "ydb-disks-ext-a" "ydb-disks-ext-a" "prod")
+    (ydbClusterAliasesFor "prod-kef-disks-int" "kef-common-prod" "ydb-disks-int-a" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-kef-s3" "kef-common-prod" "ydb-s3" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-lcp" "lcp-common-prod" "ydb-common" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-lcp-disks-ext" "lcp-compute-prod" "ydb-disks-ext-a" "ydb-disks-ext-a" "prod")
+    (ydbClusterAliasesFor "prod-lcp-disks-int" "lcp-common-prod" "ydb-disks-int-a" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-lcp-s3" "lcp-common-prod" "ydb-s3-ff" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-lne" "lne-common-prod" "ydb-common" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-lne-disks-ext" "lne-compute-prod" "ydb-disks-ext-a" "ydb-disks-ext-a" "prod")
+    (ydbClusterAliasesFor "prod-lne-disks-int" "lne-common-prod" "ydb-disks-int-a" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-mad" "mad-common-prod" "ydb-common" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-mad-disks-ext" "mad-compute-prod" "ydb-disks-ext-a" "ydb-disks-ext-a" "prod")
+    (ydbClusterAliasesFor "prod-mad-disks-int" "mad-common-prod" "ydb-disks-int-a" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-man" "man-common-prod" "ydb-common" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-man-disks-ext" "man-compute-prod" "ydb-disks-ext-a" "ydb-disks-ext-a" "prod")
+    (ydbClusterAliasesFor "prod-man-disks-int" "man-common-prod" "ydb-disks-int-a" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-man-s3" "man-common-prod" "ydb-s3" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-mas" "mas-common-prod" "ydb-common" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-mas-disks-ext" "mas-compute-prod" "ydb-disks-ext-a" "ydb-disks-ext-a" "prod")
+    (ydbClusterAliasesFor "prod-mas-disks-int" "mas-common-prod" "ydb-disks-int-a" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-mas-s3" "mas-common-prod" "ydb-s3" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-mdc" "mdc-common-prod" "ydb-common" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-mdc-disks-ext" "mdc-compute-prod" "ydb-disks-ext-a" "ydb-disks-ext-a" "prod")
+    (ydbClusterAliasesFor "prod-mdc-disks-int" "mdc-common-prod" "ydb-disks-int-a" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-mdc-s3" "mdc-common-prod" "ydb-s3" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-mdc-s3-test" "mdc-common-prod" "ydb-fullflash-dev" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-pa10" "pa10-common-prod" "ydb-common" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-pa10-disks-ext" "pa10-compute-prod" "ydb-disks-ext-a" "ydb-disks-ext-a" "prod")
+    (ydbClusterAliasesFor "prod-pa10-disks-int" "pa10-common-prod" "ydb-disks-int-a" "ydb-common" "prod")
+    (ydbClusterAliasesFor "prod-pa10-s3" "pa10-common-prod" "ydb-s3" "ydb-common" "prod")
+  ];
 in
 {
   home.sessionVariables = {
@@ -24,7 +106,7 @@ in
     galaxycrab-ivm = "ivm";
   };
 
-  programs.bash.shellAliases = {
+  programs.bash.shellAliases = ydbAliases // {
     cdr = ''cd -- "${repositoryRoot}"'';
 
     inherit ya bazel;
