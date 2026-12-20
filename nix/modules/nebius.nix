@@ -6,6 +6,12 @@ let
   bazel = ''"${repositoryRoot}/bazel"'';
 in
 {
+  programs.bash.profileExtra = ''
+    if [[ $- == *i* && -d "$HOME/ydb" ]]; then
+      cd -- "$HOME/ydb"
+    fi
+  '';
+
   programs.bash.serverNames = {
     ydb-common1-ivm = "ydb1";
     ydb-common2-ivm = "ydb2";
