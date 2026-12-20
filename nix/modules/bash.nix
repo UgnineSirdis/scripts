@@ -60,6 +60,16 @@ in
       tls = "tmux ls";
     };
 
+    profileExtra = ''
+      if [[ $- == *i* && -z "''${TMUX:-}" ]]; then
+        (
+          if sessions=$(tmux ls 2>/dev/null); then
+            printf 'tmux sessions:\n%s\n' "$sessions"
+          fi
+        )
+      fi
+    '';
+
     initExtra = ''
       ulimit -c unlimited
 
