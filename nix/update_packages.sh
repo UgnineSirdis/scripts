@@ -4,6 +4,7 @@ set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/environment.sh"
 
 # Update package versions
+"$NIX_FILES/update_external_packages.sh"
 nix flake update
 
 # Test that all builds

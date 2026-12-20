@@ -88,6 +88,8 @@ let
   ];
 in
 {
+  home.packages = [ (pkgs.callPackage ../packages/npc/npc.nix { }) ];
+
   home.sessionVariables = {
     ANTHROPIC_BASE_URL = "https://ai-gateway.nebius.dev/anthropic";
     ANTHROPIC_API_KEY = "sk-ant-api03-gateway-placeholder";

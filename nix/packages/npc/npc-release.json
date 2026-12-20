@@ -1,0 +1,21 @@
+{
+  "version": "0.0.249",
+  "artifacts": {
+    "aarch64-darwin": {
+      "url": "https://artifactory.nebius.dev/artifactory/npc/release/0.0.249/darwin/arm64/npc",
+      "hash": "sha256-op8fr3vqy16BgvyNEdl8YnawdL/+NkUBCnkL9PmDZuo="
+    },
+    "x86_64-darwin": {
+      "url": "https://artifactory.nebius.dev/artifactory/npc/release/0.0.249/darwin/x86_64/npc",
+      "hash": "sha256-O8o4csgu9qJAdQaxolkErYaKnV6eFXk1mrnM+xpX6R0="
+    },
+    "aarch64-linux": {
+      "url": "https://artifactory.nebius.dev/artifactory/npc/release/0.0.249/linux/arm64/npc",
+      "hash": "sha256-DpcpyKB2vB2zu6Rk3UG80ZuX2dCwyyBLS0QJljCOR+g="
+    },
+    "x86_64-linux": {
+      "url": "https://artifactory.nebius.dev/artifactory/npc/release/0.0.249/linux/x86_64/npc",
+      "hash": "sha256-5dILPJgF0ZzGQj5WjVpPDRO25xWe/TY7jSpb7UA/Hy8="
+    }
+  }
+}

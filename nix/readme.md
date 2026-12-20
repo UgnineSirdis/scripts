@@ -38,3 +38,7 @@ NIX_CONFIGURATION=nebius-remote ~/scripts/nix/update_packages.sh
 ```
 
 This updates package versions and applies the selected profile. Commit the updated `flake.lock`.
+
+`update_external_packages.sh` runs the update scripts for packages maintained
+outside nixpkgs. Add calls for new package updaters there. Run it without
+`NIX_CONFIGURATION` to refresh all external packages independently of Home Manager.
