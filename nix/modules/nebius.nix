@@ -6,6 +6,12 @@ let
   bazel = ''"${repositoryRoot}/bazel"'';
 in
 {
+  home.sessionVariables = {
+    ANTHROPIC_BASE_URL = "https://ai-gateway.nebius.dev/anthropic";
+    ANTHROPIC_API_KEY = "sk-ant-api03-gateway-placeholder";
+    CLAUDE_CODE_GATEWAY_HINT_HEADERS = "1";
+  };
+
   programs.bash.profileExtra = ''
     if [[ $- == *i* && -d "$HOME/ydb" ]]; then
       cd -- "$HOME/ydb"
