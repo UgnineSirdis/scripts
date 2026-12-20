@@ -61,6 +61,8 @@ in
     };
 
     initExtra = ''
+      ulimit -c unlimited
+
       case "''${HOSTNAME%%.*}" in
         ${lib.concatMapAttrsStringSep "\n" promptForHost config.programs.bash.serverNames}
         *) PS1=${formatPrompt ''"''${HOSTNAME%%.*}"''} ;;
