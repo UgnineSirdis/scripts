@@ -8,4 +8,9 @@
       "flakes"
     ];
   };
+
+  services.home-manager.autoExpire = {
+    enable = true;
+    store.cleanup = true;
+  };
 }
