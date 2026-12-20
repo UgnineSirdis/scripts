@@ -2,7 +2,9 @@
 
 export HM_USERNAME="${HM_USERNAME:-$(id -un)}"
 export HM_HOME="${HM_HOME:-$HOME}"
-export NIX_FILES="${NIX_FILES:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)}"
+SCRIPTS_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P) || return
+export SCRIPTS_DIR
+export NIX_FILES="${NIX_FILES:-$SCRIPTS_DIR/nix}"
 
 # Also works before Home Manager has installed the user's nix.conf.
 export NIX_CONFIG="${NIX_CONFIG:-}"$'\nextra-experimental-features = nix-command flakes'

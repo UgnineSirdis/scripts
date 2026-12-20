@@ -42,7 +42,10 @@ in
 
   config.programs.bash = {
     enable = true;
-    sessionVariables.NIX_CONFIGURATION = builtins.getEnv "NIX_CONFIGURATION";
+    sessionVariables = {
+      NIX_CONFIGURATION = builtins.getEnv "NIX_CONFIGURATION";
+      SCRIPTS_DIR = builtins.getEnv "SCRIPTS_DIR";
+    };
 
     bashrcExtra = ''
       if [[ $- == *i* && -r /etc/skel/.bashrc ]]; then
