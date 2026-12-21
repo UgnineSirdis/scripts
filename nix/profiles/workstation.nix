@@ -19,6 +19,7 @@
 
     anki
     bitwarden-desktop
+    bitwarden-cli
     chatgpt
     opencode-desktop
     telegram-desktop
