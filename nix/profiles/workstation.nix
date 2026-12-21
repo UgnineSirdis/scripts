@@ -1,11 +1,31 @@
-{ pkgs, ... }:
+{ pkgs, nix-vscode-extensions, ... }:
 
 {
   imports = [ ./remote.nix ];
 
+  nixpkgs.config.allowUnfreePackages = [
+    "chatgpt"
+    "chatgpt-primary-runtime"
+    "claude-desktop"
+    "google-chrome"
+    "vscode"
+    "vscode-extension-ms-vscode-cpptools"
+    "vscode-extension-ms-vscode-remote-remote-ssh"
+  ];
+
   home.packages = with pkgs; [
     gnome-tweaks
     gnome-extensions-app
+
+    anki
+    bitwarden-desktop
+    chatgpt
+    opencode-desktop
+    telegram-desktop
+    whatsie
+    (callPackage ../packages/chrome.nix { })
+    (callPackage ../packages/claude-desktop/claude-desktop.nix { })
+    (callPackage ../packages/vscode.nix { inherit nix-vscode-extensions; })
 
     # fonts
     inter

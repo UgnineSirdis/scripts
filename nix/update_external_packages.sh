@@ -9,3 +9,9 @@ case "${NIX_CONFIGURATION:-}" in
     python3 "$script_dir/packages/nsh/update_nsh.py"
     ;;
 esac
+
+case "${NIX_CONFIGURATION:-}" in
+  ""|workstation|nebius-workstation)
+    python3 "$script_dir/packages/claude-desktop/update_claude_desktop.py"
+    ;;
+esac

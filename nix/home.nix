@@ -30,6 +30,8 @@ in
   # Compatibility baseline; do not change automatically with package updates.
   home.stateVersion = "26.11";
 
+  nixpkgs.config.allowUnfreePackages = [ "claude-code" ];
+
   home.packages = with pkgs; [
     coreutils
     findutils
@@ -87,6 +89,11 @@ in
     gopls
     gotools
     delve
+
+    # coding agents
+    claude-code
+    codex
+    opencode
   ];
 
   programs.emacs = {

@@ -1,0 +1,29 @@
+{
+  google-chrome,
+  lib,
+  writeText,
+}:
+
+let
+  extensions = {
+    adblock-plus = "cfhdojbkjhnklbpkdaibdccddilifddb";
+    adobe-acrobat = "efaidnbmnnnibpcajpcglclefindmkaj";
+    bitwarden = "nngceckbapebfimnlniiiahkandclblb";
+    requestly = "mdnleldcmiljblolnjhpnblkcekpdkpa";
+    swagger-ui = "liacakmdhalagfjlfdofigfoiocghoej";
+  };
+
+  manifest = writeText "chrome-web-store-extension.json" (builtins.toJSON {
+    external_update_url = "https://clients2.google.com/service/update2/crx";
+  });
+in
+google-chrome.overrideAttrs (old: {
+  # Chrome on Linux reads external extension manifests beside its executable.
+  postInstall = (old.postInstall or "") + ''
+    extensionDir="$out/share/google/chrome/extensions"
+    mkdir -p "$extensionDir"
+    ${lib.concatMapStringsSep "\n" (id: ''
+      install -m444 ${manifest} "$extensionDir/${id}.json"
+    '') (builtins.attrValues extensions)}
+  '';
+})
