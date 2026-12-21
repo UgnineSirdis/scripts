@@ -21,4 +21,11 @@
     hinting = "none";
     subpixelRendering = "none";
   };
+
+  dconf.settings."org/gnome/desktop/interface" = {
+    font-name = "Inter 11";
+    monospace-font-name = "JetBrainsMono Nerd Font 11";
+    font-hinting = "none";
+    font-antialiasing = "grayscale";
+  };
 }
