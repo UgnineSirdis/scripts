@@ -10,6 +10,7 @@
     # fonts
     inter
     jetbrains-mono
+    nerd-fonts.jetbrains-mono
     noto-fonts
     roboto
   ];
