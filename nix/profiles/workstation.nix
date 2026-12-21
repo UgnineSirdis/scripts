@@ -15,5 +15,10 @@
     roboto
   ];
 
-  fonts.fontconfig.enable = true;
+  fonts.fontconfig = {
+    enable = true;
+    antialiasing = true;
+    hinting = "none";
+    subpixelRendering = "none";
+  };
 }
