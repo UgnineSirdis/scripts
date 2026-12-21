@@ -13,6 +13,7 @@ in
     ./modules/bash.nix
     ./modules/git.nix
     ./modules/nix.nix
+    ./modules/ssh.nix
     ./modules/tmux.nix
   ];
 

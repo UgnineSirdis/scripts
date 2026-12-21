@@ -88,6 +88,8 @@ let
   ];
 in
 {
+  imports = [ ./nebius-ssh.nix ];
+
   home.packages = [
     (pkgs.callPackage ../packages/npc/npc.nix { })
     (pkgs.callPackage ../packages/nsh/nsh.nix { })
