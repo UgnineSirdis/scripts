@@ -6,6 +6,8 @@ in
     claude-code = {
       enable = true;
       context = instructions;
+      mutableSettings = true;
+      settings.theme = "dark";
     };
 
     codex = {

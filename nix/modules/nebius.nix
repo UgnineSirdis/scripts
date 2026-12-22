@@ -5,6 +5,12 @@ let
   ya = ''"${repositoryRoot}/ya"'';
   bazel = ''"${repositoryRoot}/bazel"'';
 
+  claudeGatewayEnv = {
+    ANTHROPIC_BASE_URL = "https://ai-gateway.nebius.dev/anthropic";
+    ANTHROPIC_API_KEY = "sk-ant-api03-gateway-placeholder";
+    CLAUDE_CODE_GATEWAY_HINT_HEADERS = "1";
+  };
+
   ydbClusterAliasesFor = name: cluster: namespace: jumpNamespace: profile:
     let
       region = builtins.head (lib.splitString "-" cluster);
@@ -95,11 +101,9 @@ in
     (pkgs.callPackage ../packages/nsh/nsh.nix { })
   ];
 
-  home.sessionVariables = {
-    ANTHROPIC_BASE_URL = "https://ai-gateway.nebius.dev/anthropic";
-    ANTHROPIC_API_KEY = "sk-ant-api03-gateway-placeholder";
-    CLAUDE_CODE_GATEWAY_HINT_HEADERS = "1";
-  };
+  home.sessionVariables = claudeGatewayEnv;
+
+  programs.claude-code.settings.env = claudeGatewayEnv;
 
   programs.bash.profileExtra = ''
     if [[ $- == *i* && -d "$HOME/ydb" ]]; then
