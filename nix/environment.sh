@@ -14,7 +14,14 @@ case "${NIX_CONFIGURATION:-}" in
     printf 'Set NIX_CONFIGURATION to remote, nebius-remote, workstation, or nebius-workstation.\n' >&2
     return 1
     ;;
-  remote|nebius-remote|workstation|nebius-workstation) ;;
+  remote|nebius-remote) ;;
+  workstation|nebius-workstation)
+    if [[ -z ${HM_GNOME_SHELL_MAJOR:-} ]] &&
+       gnome_shell_version=$(LC_ALL=C gnome-shell --version 2>/dev/null) &&
+       [[ $gnome_shell_version =~ ^GNOME[[:space:]]Shell[[:space:]]([0-9]+)([.]|$) ]]; then
+      export HM_GNOME_SHELL_MAJOR="${BASH_REMATCH[1]}"
+    fi
+    ;;
   *)
     printf 'Unknown NIX_CONFIGURATION: %s\n' "$NIX_CONFIGURATION" >&2
     printf 'Choose remote, nebius-remote, workstation, or nebius-workstation.\n' >&2
