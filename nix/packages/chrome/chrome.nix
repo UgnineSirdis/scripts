@@ -1,8 +1,7 @@
 {
+  callPackage,
   google-chrome,
   lib,
-  python3,
-  writeScript,
   writeText,
 }:
 
@@ -30,23 +29,10 @@ google-chrome.overrideAttrs (finalAttrs: old: {
   '';
 
   passthru = (old.passthru or { }) // {
-    appArmor = rec {
-      path = "/etc/apparmor.d/nix-google-chrome";
-      profile = writeText "nix-google-chrome.apparmor" ''
-        abi <abi/4.0>,
-        include <tunables/global>
-
-        profile nix-google-chrome ${finalAttrs.finalPackage}/share/google/chrome/chrome flags=(unconfined) {
-          userns,
-        }
-      '';
-      installer = writeScript "install-nix-google-chrome-apparmor" ''
-        #!${lib.getExe python3} -I
-        ${builtins.replaceStrings
-          [ "@profile_source@" "@profile_target@" ]
-          [ "${profile}" path ]
-          (builtins.readFile ./install_chrome_apparmor.py)}
-      '';
+    appArmor = callPackage ../apparmor/profile.nix { } {
+      name = "nix-google-chrome";
+      application = "Google Chrome";
+      executable = "${finalAttrs.finalPackage}/share/google/chrome/chrome";
     };
   };
 })

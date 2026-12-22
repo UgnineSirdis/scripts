@@ -3,16 +3,16 @@
 {
   imports = [
     ./remote.nix
+    ../packages/bitwarden
+    ../packages/chatgpt
     ../packages/chrome
+    ../packages/claude-desktop
   ];
 
   targets.genericLinux.gpu.enable =
     pkgs.stdenv.hostPlatform.isLinux && !(builtins.pathExists "/etc/NIXOS");
 
   nixpkgs.config.allowUnfreePackages = [
-    "chatgpt"
-    "chatgpt-primary-runtime"
-    "claude-desktop"
     "vscode"
     "vscode-extension-ms-vscode-cpptools"
     "vscode-extension-ms-vscode-remote-remote-ssh"
@@ -23,13 +23,9 @@
     gnome-extensions-app
 
     anki
-    bitwarden-desktop
-    bitwarden-cli
-    chatgpt
     opencode-desktop
     telegram-desktop
     whatsie
-    (callPackage ../packages/claude-desktop/claude-desktop.nix { })
     (callPackage ../packages/vscode.nix { inherit nix-vscode-extensions; })
 
     # fonts

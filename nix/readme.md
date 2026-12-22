@@ -47,13 +47,22 @@ Check that Mesa's GBM backend is available:
 readlink -e /run/opengl-driver/lib/gbm/dri_gbm.so
 ```
 
-## Google Chrome sandbox on Ubuntu
+## AppArmor for desktop apps on Ubuntu
 
 On Ubuntu with AppArmor user namespace restrictions, workstation activation
-prints a `sudo /nix/store/…-install-nix-google-chrome-apparmor` command when the
-system policy differs from the one for the selected Chrome build. Run the
-printed command to install or replace `/etc/apparmor.d/nix-google-chrome` and
-load it. After restarting Chrome, check `chrome://sandbox`.
+prints a `sudo /nix/store/…-install-…-apparmor` command for each missing or
+outdated profile. Run the printed commands and restart the affected apps.
+
+| App | AppArmor profile in `/etc/apparmor.d` |
+| --- | --- |
+| Google Chrome | `nix-google-chrome` |
+| Bitwarden | `nix-bitwarden-electron` |
+| ChatGPT | `nix-chatgpt` |
+| Claude Desktop | `nix-claude-desktop` |
+
+The Bitwarden profile follows the Electron selected by its packaged launcher.
+It also applies to other apps using that same Electron binary in the Nix store.
+After restarting Chrome, check `chrome://sandbox`.
 
 ## Update package versions
 

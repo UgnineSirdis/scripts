@@ -8,7 +8,7 @@ import tempfile
 PROFILE_SOURCE = Path("@profile_source@")
 PROFILE_TARGET = Path("@profile_target@")
 PARSER = "/usr/sbin/apparmor_parser"
-LOCK = Path("/run/nix-google-chrome-apparmor.lock")
+LOCK = Path("/run") / f"{PROFILE_TARGET.name}-apparmor.lock"
 
 
 def load_profile(path, action="--replace"):
@@ -17,7 +17,7 @@ def load_profile(path, action="--replace"):
 
 def install_profile():
     with tempfile.NamedTemporaryFile(
-        dir=PROFILE_TARGET.parent, prefix=".nix-google-chrome-", delete=False
+        dir=PROFILE_TARGET.parent, prefix=f".{PROFILE_TARGET.name}-", delete=False
     ) as staged:
         candidate = Path(staged.name)
 
@@ -44,7 +44,7 @@ def main():
     with LOCK.open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         install_profile()
-    print(f"Loaded the Google Chrome AppArmor profile at {PROFILE_TARGET}")
+    print(f"Loaded the AppArmor profile at {PROFILE_TARGET}")
 
 
 if __name__ == "__main__":
