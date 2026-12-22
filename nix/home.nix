@@ -11,6 +11,7 @@ in
 {
   imports = [
     ./modules/bash.nix
+    ./modules/coding-agents.nix
     ./modules/git.nix
     ./modules/nix.nix
     ./modules/ssh.nix
@@ -89,11 +90,6 @@ in
     gopls
     gotools
     delve
-
-    # coding agents
-    claude-code
-    codex
-    opencode
   ];
 
   programs.emacs = {
