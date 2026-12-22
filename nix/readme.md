@@ -31,6 +31,22 @@ After editing the configuration or pulling changes from Git:
 NIX_CONFIGURATION=nebius-remote ~/scripts/nix/switch_packages.sh
 ```
 
+## GPU support on Ubuntu workstations
+
+On Ubuntu, `workstation` and `nebius-workstation` use Home Manager's GPU
+integration to make the Nix graphics libraries available at `/run/opengl-driver`.
+
+Apply your workstation profile, then run the `sudo /nix/store/…/bin/non-nixos-gpu-setup`
+command printed by Home Manager. This sets up `/run/opengl-driver` immediately
+and restores the link at boot. Run the new command whenever Home Manager reports
+that the GPU drivers need an update.
+
+Check that Mesa's GBM backend is available:
+
+```bash
+readlink -e /run/opengl-driver/lib/gbm/dri_gbm.so
+```
+
 ## Update package versions
 
 ```bash

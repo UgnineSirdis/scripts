@@ -3,6 +3,9 @@
 {
   imports = [ ./remote.nix ];
 
+  targets.genericLinux.gpu.enable =
+    pkgs.stdenv.hostPlatform.isLinux && !(builtins.pathExists "/etc/NIXOS");
+
   nixpkgs.config.allowUnfreePackages = [
     "chatgpt"
     "chatgpt-primary-runtime"
