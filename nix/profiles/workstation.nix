@@ -1,7 +1,10 @@
 { pkgs, nix-vscode-extensions, ... }:
 
 {
-  imports = [ ./remote.nix ];
+  imports = [
+    ./remote.nix
+    ../packages/chrome
+  ];
 
   targets.genericLinux.gpu.enable =
     pkgs.stdenv.hostPlatform.isLinux && !(builtins.pathExists "/etc/NIXOS");
@@ -10,7 +13,6 @@
     "chatgpt"
     "chatgpt-primary-runtime"
     "claude-desktop"
-    "google-chrome"
     "vscode"
     "vscode-extension-ms-vscode-cpptools"
     "vscode-extension-ms-vscode-remote-remote-ssh"
@@ -27,7 +29,6 @@
     opencode-desktop
     telegram-desktop
     whatsie
-    (callPackage ../packages/chrome.nix { })
     (callPackage ../packages/claude-desktop/claude-desktop.nix { })
     (callPackage ../packages/vscode.nix { inherit nix-vscode-extensions; })
 

@@ -47,6 +47,14 @@ Check that Mesa's GBM backend is available:
 readlink -e /run/opengl-driver/lib/gbm/dri_gbm.so
 ```
 
+## Google Chrome sandbox on Ubuntu
+
+On Ubuntu with AppArmor user namespace restrictions, workstation activation
+prints a `sudo /nix/store/…-install-nix-google-chrome-apparmor` command when the
+system policy differs from the one for the selected Chrome build. Run the
+printed command to install or replace `/etc/apparmor.d/nix-google-chrome` and
+load it. After restarting Chrome, check `chrome://sandbox`.
+
 ## Update package versions
 
 ```bash
