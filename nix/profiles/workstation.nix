@@ -1,4 +1,4 @@
-{ pkgs, nix-vscode-extensions, ... }:
+{ pkgs, ... }:
 
 {
   imports = [
@@ -7,16 +7,11 @@
     ../packages/chatgpt
     ../packages/chrome
     ../packages/claude-desktop
+    ../packages/vscode
   ];
 
   targets.genericLinux.gpu.enable =
     pkgs.stdenv.hostPlatform.isLinux && !(builtins.pathExists "/etc/NIXOS");
-
-  nixpkgs.config.allowUnfreePackages = [
-    "vscode"
-    "vscode-extension-ms-vscode-cpptools"
-    "vscode-extension-ms-vscode-remote-remote-ssh"
-  ];
 
   home.packages = with pkgs; [
     gnome-tweaks
@@ -26,7 +21,6 @@
     opencode-desktop
     telegram-desktop
     whatsie
-    (callPackage ../packages/vscode.nix { inherit nix-vscode-extensions; })
 
     # fonts
     inter

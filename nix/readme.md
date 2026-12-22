@@ -59,6 +59,7 @@ outdated profile. Run the printed commands and restart the affected apps.
 | Bitwarden | `nix-bitwarden-electron` |
 | ChatGPT | `nix-chatgpt` |
 | Claude Desktop | `nix-claude-desktop` |
+| Visual Studio Code | `nix-vscode` |
 
 The Bitwarden profile follows the Electron selected by its packaged launcher.
 It also applies to other apps using that same Electron binary in the Nix store.
