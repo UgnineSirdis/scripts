@@ -51,6 +51,7 @@ in
     fzf
     tree
     htop
+    atop
     procps
     gh
     glab
