@@ -18,6 +18,7 @@
     gnome-extensions-app
 
     anki
+    gedit
     opencode-desktop
     telegram-desktop
     whatsie
