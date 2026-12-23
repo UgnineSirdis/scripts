@@ -49,11 +49,29 @@ let
       "47" = { version = "3.0"; hash = "sha256-IYiVbTNEkmVdcZS6CLHN1Hdhs2ipu3FW+MX+5GG1oGQ="; };
       "48" = { version = "4.0"; hash = "sha256-NyCR/1RgkyZUHyXZz8u98U+FszTkdutYidLlp/cai/0="; };
     };
-  layoutHotkeys = (olderLayoutHotkeys // {
+  layoutHotkeysRelease = (olderLayoutHotkeys // {
     "49" = pkgs.gnome49Extensions.${extensionUuid};
     "50" = pkgs.gnome50Extensions.${extensionUuid};
     "51" = pkgs.gnome51Extensions.${extensionUuid};
   }).${gnomeShellMajor} or null;
+
+  layoutHotkeys = if layoutHotkeysRelease == null then null else
+    layoutHotkeysRelease.overrideAttrs (old: {
+      postInstall = (old.postInstall or "") + ''
+        extensionDir="$out/${extensionPath}"
+
+        # Keep the extension loaded while GNOME's screen shield is active.
+        ${lib.getExe pkgs.buildPackages.jq} \
+          '.["session-modes"] = (((.["session-modes"] // ["user"]) + ["unlock-dialog"]) | unique)' \
+          "$extensionDir/metadata.json" > "$extensionDir/metadata.json.tmp"
+        mv "$extensionDir/metadata.json.tmp" "$extensionDir/metadata.json"
+
+        # Allow the existing shortcuts on the lock screen and in its password dialog.
+        substituteInPlace "$extensionDir/extension.js" --replace-fail \
+          'Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,' \
+          'Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW | Shell.ActionMode.LOCK_SCREEN | Shell.ActionMode.UNLOCK_SCREEN,'
+      '';
+    });
 in
 {
   imports = [
