@@ -53,6 +53,9 @@ in
     htop
     atop
     procps
+    gdb
+    strace
+    lazygit
     gh
     glab
     awscli2
@@ -65,6 +68,8 @@ in
     iputils
     netcat
     shellcheck
+    gperf
+    docker
 
     # archives
     gnutar
