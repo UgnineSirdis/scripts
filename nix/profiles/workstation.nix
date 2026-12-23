@@ -55,6 +55,8 @@ in
   targets.genericLinux.gpu.enable =
     pkgs.stdenv.hostPlatform.isLinux && !(builtins.pathExists "/etc/NIXOS");
 
+  nixpkgs.config.allowUnfreePackages = [ "zoom" ];
+
   home.packages = with pkgs; [
     gnome-tweaks
     gnome-extensions-app
@@ -71,7 +73,7 @@ in
     nerd-fonts.jetbrains-mono
     noto-fonts
     roboto
-  ];
+  ] ++ lib.optional (lib.meta.availableOn stdenv.hostPlatform zoom-us) zoom-us;
 
   fonts.fontconfig = {
     enable = true;
