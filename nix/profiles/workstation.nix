@@ -63,6 +63,7 @@ in
 
     anki
     gedit
+    kdePackages.kate
     opencode-desktop
     telegram-desktop
     whatsie
