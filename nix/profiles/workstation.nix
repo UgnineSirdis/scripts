@@ -1,7 +1,20 @@
-{ lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   inherit (lib.hm) gvariant;
+  inherit (pkgs.stdenv) hostPlatform;
+
+  appArmor = pkgs.callPackage ../packages/apparmor/profile.nix { };
+  firefoxAppArmor = appArmor {
+    name = "nix-firefox";
+    application = "Firefox";
+    executable = "${config.programs.firefox.finalPackage}/lib/firefox/{firefox,firefox-bin}";
+  };
+  slackAppArmor = appArmor {
+    name = "nix-slack";
+    application = "Slack";
+    executable = "${pkgs.slack}/lib/slack/slack";
+  };
 
   gnomeShellMajor = builtins.getEnv "HM_GNOME_SHELL_MAJOR";
   extensionUuid = "layout-hotkeys@max.post.space.gmail.com";
@@ -53,20 +66,32 @@ in
   ];
 
   targets.genericLinux.gpu.enable =
-    pkgs.stdenv.hostPlatform.isLinux && !(builtins.pathExists "/etc/NIXOS");
+    hostPlatform.isLinux && !(builtins.pathExists "/etc/NIXOS");
 
-  nixpkgs.config.allowUnfreePackages = [ "zoom" ];
+  nixpkgs.config.allowUnfreePackages = [
+    "slack"
+    "spotify"
+    "yEd"
+    "zoom"
+  ];
+
+  programs.firefox.enable = true;
 
   home.packages = with pkgs; [
     gnome-tweaks
     gnome-extensions-app
 
     anki
+    dia
     gedit
+    gimp
+    inkscape
     kdePackages.kate
     opencode-desktop
     telegram-desktop
+    vlc
     whatsie
+    yed
 
     # fonts
     inter
@@ -74,7 +99,25 @@ in
     nerd-fonts.jetbrains-mono
     noto-fonts
     roboto
-  ] ++ lib.optional (lib.meta.availableOn stdenv.hostPlatform zoom-us) zoom-us;
+  ] ++ lib.filter (lib.meta.availableOn hostPlatform) [
+    slack
+    spotify
+    zoom-us
+  ];
+
+  home.activation.checkFirefoxAppArmor = lib.mkIf hostPlatform.isLinux (
+    lib.hm.dag.entryAfter [ "writeBoundary" ] firefoxAppArmor.activationCheck
+  );
+
+  home.activation.checkSlackAppArmor = lib.mkIf
+    (hostPlatform.isLinux && lib.meta.availableOn hostPlatform pkgs.slack)
+    (lib.hm.dag.entryAfter [ "writeBoundary" ] slackAppArmor.activationCheck);
+
+  xdg.desktopEntries.yed = {
+    name = "yEd Graph Editor";
+    exec = "${lib.getExe pkgs.yed} %f";
+    categories = [ "Graphics" ];
+  };
 
   fonts.fontconfig = {
     enable = true;

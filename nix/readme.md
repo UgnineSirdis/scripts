@@ -59,6 +59,8 @@ outdated profile. Run the printed commands and restart the affected apps.
 | Bitwarden | `nix-bitwarden-electron` |
 | ChatGPT | `nix-chatgpt` |
 | Claude Desktop | `nix-claude-desktop` |
+| Firefox | `nix-firefox` |
+| Slack | `nix-slack` |
 | Visual Studio Code | `nix-vscode` |
 
 The Bitwarden profile follows the Electron selected by its packaged launcher.
