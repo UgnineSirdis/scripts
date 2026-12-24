@@ -62,7 +62,7 @@ in
     diffutils
     colordiff
     openssl
-    openssh
+    opensshWithKerberos
     rsync
     dig
     iputils
