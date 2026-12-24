@@ -31,6 +31,10 @@ After editing the configuration or pulling changes from Git:
 NIX_CONFIGURATION=nebius-remote ~/scripts/nix/switch_packages.sh
 ```
 
+## Local agent skills
+
+Both Nebius profiles install Nebo skills for Claude Code, Codex, and OpenCode.
+
 ## GPU support on Ubuntu workstations
 
 On Ubuntu, `workstation` and `nebius-workstation` use Home Manager's GPU

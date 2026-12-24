@@ -105,6 +105,30 @@ in
 
   programs.claude-code.settings.env = claudeGatewayEnv;
 
+  codingAgents.localSkills = lib.genAttrs [
+    "alerting"
+    "bazel"
+    "find-by-ip"
+    "gitlab"
+    "grafana"
+    "hwaas"
+    "infra-k8s"
+    "jira"
+    "logging"
+    "monitoring"
+    "nebius-internal-docs"
+    "nsh"
+    "onyx"
+    "paste"
+    "plashka"
+    "serverinfra"
+    "teamcity"
+    "tracing"
+    "tsunami"
+  ] (name: "nebo/skills/${name}") // {
+    ydb-stable-branch = "scripts/ydb/skills/ydb-stable-branch";
+  };
+
   programs.bash.profileExtra = ''
     if [[ $- == *i* && -d "$HOME/ydb" ]]; then
       cd -- "$HOME/ydb"
