@@ -52,34 +52,88 @@ in
       message = "codingAgents.localSkills.${name} needs a skill directory name and a quoted path outside the Nix store.";
     }) skills;
 
-    home.file = lib.mapAttrs (_: source: {
-      source = config.lib.file.mkOutOfStoreSymlink source;
-      # The activation check below allows adoption of matching links.
-      force = true;
-    }) skillLinks;
+    # Keep the link paths in the generation for cleanup when switching profiles.
+    home.extraBuilderCommands = lib.mkIf (skillLinks != { }) ''
+      printf '%s\0' ${lib.escapeShellArgs (lib.concatLists (
+        lib.mapAttrsToList (destination: source: [ destination source ]) skillLinks
+      ))} > "$out/local-agent-skill-links"
+    '';
 
-    home.activation.checkLocalSkillLinks = lib.mkIf (skillLinks != { }) (
-      lib.hm.dag.entryBefore [ "writeBoundary" ] (
-        ''
-          checkLocalSkillLink() {
-            local target="$1" source="$2" existing
-            local destination="$HOME/$target"
-            if [[ -L "$destination" ]]; then
-              existing=$(readlink -- "$destination")
-              if [[ "$existing" == ${lib.escapeShellArg builtins.storeDir}/*-home-manager-files/"$target" ||
-                    "''${existing%/}" == "''${source%/}" || "$destination" -ef "$source" ]]; then
-                return 0
-              fi
-            elif [[ ! -e "$destination" ]]; then
-              return 0
-            fi
-            errorEcho "Existing skill path '$destination' conflicts with '$source'."
-            exit 1
-          }
-        '' + lib.concatStringsSep "\n" (lib.mapAttrsToList (destination: source:
-          "checkLocalSkillLink ${lib.escapeShellArgs [ config.home.file.${destination}.target source ]}"
-        ) skillLinks)
-      )
-    );
+    home.activation.checkLocalSkillLinks = lib.hm.dag.entryBefore [ "writeBoundary" ] ''
+      loadLocalSkillLinks() {
+        local manifest="$1" destination source
+        local -n links="$2"
+        if [[ -f "$manifest" ]]; then
+          while IFS= read -r -d "" destination && IFS= read -r -d "" source; do
+            links["$destination"]="$source"
+          done < "$manifest"
+        fi
+      }
+
+      declare -A desiredSkillLinks=() previousSkillLinks=()
+      legacySkillHomeFiles=
+      loadLocalSkillLinks "$newGenPath/local-agent-skill-links" desiredSkillLinks
+      if [[ -v oldGenPath ]]; then
+        loadLocalSkillLinks "$oldGenPath/local-agent-skill-links" previousSkillLinks
+        if [[ -e "$oldGenPath/home-files" ]]; then
+          legacySkillHomeFiles=$(readlink -e -- "$oldGenPath/home-files")
+        fi
+      fi
+
+      checkLocalSkillLink() {
+        local destination="$1" source="$2" existing resolvedDestination resolvedSource
+        if [[ -L "$destination" ]]; then
+          existing=$(readlink -- "$destination")
+          if [[ "$existing" == "$source" || "$existing" == "''${previousSkillLinks[$destination]-}" ]]; then
+            return 0
+          fi
+          if [[ -n "$legacySkillHomeFiles" && "$destination" == "$HOME/"* &&
+                "$existing" == "$legacySkillHomeFiles/''${destination#"$HOME"/}" ]]; then
+            return 0
+          fi
+          if resolvedDestination=$(readlink -m -- "$destination") &&
+             resolvedSource=$(readlink -m -- "$source") &&
+             [[ "$resolvedDestination" == "$resolvedSource" ]]; then
+            return 0
+          fi
+        elif [[ ! -e "$destination" ]]; then
+          return 0
+        fi
+        errorEcho "Existing skill path '$destination' conflicts with '$source'."
+        exit 1
+      }
+
+      for skillDestination in "''${!desiredSkillLinks[@]}"; do
+        checkLocalSkillLink "$skillDestination" "''${desiredSkillLinks[$skillDestination]}"
+      done
+    '';
+
+    home.activation.linkLocalAgentSkills = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+      linkLocalAgentSkills() {
+        local destination source
+        for destination in "''${!desiredSkillLinks[@]}"; do
+          source="''${desiredSkillLinks[$destination]}"
+          checkLocalSkillLink "$destination" "$source"
+          if [[ -L "$destination" && "$(readlink -- "$destination")" == "$source" ]]; then
+            continue
+          fi
+          run mkdir -p -- "$(dirname -- "$destination")"
+          if [[ -L "$destination" ]]; then
+            run ln -sfT -- "$source" "$destination"
+          else
+            run ln -sT -- "$source" "$destination"
+          fi
+        done
+
+        for destination in "''${!previousSkillLinks[@]}"; do
+          if [[ -z "''${desiredSkillLinks[$destination]+configured}" && -L "$destination" &&
+                "$(readlink -- "$destination")" == "''${previousSkillLinks[$destination]}" ]]; then
+            run rm -- "$destination"
+          fi
+        done
+      }
+
+      linkLocalAgentSkills
+    '';
   };
 }
