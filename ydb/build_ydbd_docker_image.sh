@@ -27,7 +27,7 @@ YDBD_BINARY_BUILD_PATH=$(readlink ydb/apps/ydbd/ydbd)
 
 mkdir -p ${BUILD_DIR}/ydb/apps/ydbd
 ln ${YDBD_BINARY_BUILD_PATH} ${BUILD_DIR}/ydb/apps/ydbd/
-strip ${BUILD_DIR}/ydb/apps/ydbd/ydbd
+#strip ${BUILD_DIR}/ydb/apps/ydbd/ydbd
 
 cd ${BUILD_DIR}
 

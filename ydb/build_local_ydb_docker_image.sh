@@ -1,6 +1,8 @@
 #! /usr/bin/env bash
 set -e
 
+# An example of local-ydb image in nebo:
+# artifactory.nebius.dev/common-cr/ydb/local-ydb:25.1.4.17.15-stream-nb-25-1.1.52.0-818624c1
 IMAGE_NAME=$1
 
 if [ -z "$IMAGE_NAME" ]; then
