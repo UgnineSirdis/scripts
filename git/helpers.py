@@ -5,7 +5,7 @@ import inspect
 
 
 debug_log = False  # Set to True to enable debug logging
-trace_log = True  # Set to True to enable trace logging
+trace_log = False  # Set to True to enable trace logging
 
 
 GITHUB_REPO = "ydb-platform/ydb"
