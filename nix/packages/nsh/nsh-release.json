@@ -1,17 +1,17 @@
 {
-  "version": "1.294.0+be1336a1",
+  "version": "1.295.0+0ed0747d",
   "artifacts": {
     "aarch64-darwin": {
-      "url": "https://artifactory.nebius.dev/artifactory/security-tooling/nsh/release/1.294.0+be1336a1/darwin-arm64/nsh",
-      "hash": "sha256-IY/NcFZDLI59S4giOO4qHPuOOITqfYKBsW6AT/vITjY="
+      "url": "https://artifactory.nebius.dev/artifactory/security-tooling/nsh/release/1.295.0+0ed0747d/darwin-arm64/nsh",
+      "hash": "sha256-pYlacL/p/c721IyTaJQBMRjvmBsMuZCQp251tQiQ/YU="
     },
     "aarch64-linux": {
-      "url": "https://artifactory.nebius.dev/artifactory/security-tooling/nsh/release/1.294.0+be1336a1/linux-arm64/nsh",
-      "hash": "sha256-dvB+pfR6VoOrPgPzwAMuvZaTYCcf7GhYSeZmL4zl3VU="
+      "url": "https://artifactory.nebius.dev/artifactory/security-tooling/nsh/release/1.295.0+0ed0747d/linux-arm64/nsh",
+      "hash": "sha256-YSQC0HxUb484pCJLpGFoLSTnjx0vDvWcUIRV6cmqkMg="
     },
     "x86_64-linux": {
-      "url": "https://artifactory.nebius.dev/artifactory/security-tooling/nsh/release/1.294.0+be1336a1/linux-amd64/nsh",
-      "hash": "sha256-aNmM1NdOWcz8oawdZJ7R0GQeOeHPL723fnAtnf/0bFM="
+      "url": "https://artifactory.nebius.dev/artifactory/security-tooling/nsh/release/1.295.0+0ed0747d/linux-amd64/nsh",
+      "hash": "sha256-Amtb8dPNPwPUqJBl22wXi0INa5aKu6TYCCTzbmfH1vw="
     }
   }
 }
