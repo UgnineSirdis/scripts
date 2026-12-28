@@ -103,6 +103,25 @@ in
 
   home.sessionVariables = claudeGatewayEnv;
 
+  programs.awscli.settings = {
+    default = {
+      region = "eu-north1";
+      endpoint_url = "https://storage.beta.nebius.cloud";
+    };
+    "profile man-test" = {
+      region = "eu-north1";
+      endpoint_url = "https://storage.beta.nebius.cloud";
+    };
+    "profile man-prod" = {
+      region = "eu-north1";
+      endpoint_url = "https://storage.eu-north1.nebius.cloud";
+    };
+    "profile man-prod-int" = {
+      region = "eu-north1";
+      endpoint_url = "https://storage-int.prod.man.nbhost.net";
+    };
+  };
+
   programs.claude-code.settings.env = claudeGatewayEnv;
 
   codingAgents.localSkills = lib.genAttrs [

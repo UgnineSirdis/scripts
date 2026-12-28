@@ -58,7 +58,6 @@ in
     lazygit
     gh
     glab
-    awscli2
     diffutils
     colordiff
     openssl
@@ -97,6 +96,8 @@ in
     gotools
     delve
   ];
+
+  programs.awscli.enable = true;
 
   programs.emacs = {
     enable = true;
