@@ -145,6 +145,8 @@ in
   };
 
   dconf.settings."org/gnome/desktop/interface" = {
+    color-scheme = "prefer-dark";
+    gtk-theme = "Yaru-dark";
     font-name = "Inter 11";
     monospace-font-name = "JetBrainsMono Nerd Font 11";
     font-hinting = "none";
